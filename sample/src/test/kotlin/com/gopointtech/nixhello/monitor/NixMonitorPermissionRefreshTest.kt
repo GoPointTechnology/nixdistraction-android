@@ -23,7 +23,7 @@ import java.time.Instant
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Galaxy S25 regression: after Settings grants ACCESS_BACKGROUND_LOCATION, returning to
+ * Device regression: after Settings grants ACCESS_BACKGROUND_LOCATION, returning to
  * NixHello must re-read live grants, clear the FG-only reminder episode, bump [NixMonitor.uiEpoch],
  * and notify Compose listeners (see [NixMonitor.refreshPermissionState] / MainActivity.onResume).
  */

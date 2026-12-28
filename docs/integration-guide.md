@@ -14,7 +14,7 @@ For the private Maven repository setup, see [Quick start](quick-start.md#1-add-t
 6. **`stopMonitoring()`** — stops the foreground service and clears the desired flag (no auto-resume until start again).
 7. **Auto-resume** — After `licenseKey` is set (valid/grace) and from `BootReceiver` (`BOOT_COMPLETED` / `MY_PACKAGE_REPLACED` / QuickBoot), resume runs when the desired flag is set. Do not expect resume during `initialize()` before the key is applied. If the platform refuses a background foreground-service start — or skips `MY_PACKAGE_REPLACED` (`mBroadcastConsumerSkip`) — a persisted **periodic** JobScheduler watchdog (15 min, kept while desired) re-arms the name-filtered PendingIntent wake scan. A foreground-service start always disarms that wake scan.
 
-There is **no** workday / keepAlive API on Android (always-on foreground service, matching NixSpaces). There is **no** demo mode and **no** location callback API.
+There is **no** workday / keepAlive API on Android (always-on foreground service). There is **no** demo mode and **no** location callback API.
 
 ## Getting the library
 
@@ -94,7 +94,7 @@ Use `occurredAt` / dated fields for session accounting — not delivery time. Se
 
 | Status | Meaning | Monitoring |
 |---|---|---|
-| `AUTHORIZED_WHEN_IN_USE` | Fine location only ("While using the app") | Starts from the foreground. Verified on the Samsung S25 (Android 17 / API 37, targetSdk 36): keeps scanning while the app is in the background, with the screen off, through deep Doze, across NIX plug disconnect/reconnect, and after the app crashes in the background. **Does not auto-restart after a phone reboot** on Android 10+ — resumes when the app is next opened. |
+| `AUTHORIZED_WHEN_IN_USE` | Fine location only ("While using the app") | Starts from the foreground. Verified on a physical Android phone (Android 17 / API 37, targetSdk 36): keeps scanning while the app is in the background, with the screen off, through deep Doze, across NIX plug disconnect/reconnect, and after the app crashes in the background. **Does not auto-restart after a phone reboot** on Android 10+ — resumes when the app is next opened. |
 | `AUTHORIZED_ALWAYS` | Fine + `ACCESS_BACKGROUND_LOCATION` ("Allow all the time") | Also allows automatic restart after a reboot (and other background restarts) on Android 10+. Google Play reviews this permission. |
 | `WHEN_IN_USE` | Legacy alias of `AUTHORIZED_WHEN_IN_USE` | Same as `AUTHORIZED_WHEN_IN_USE`. |
 
@@ -136,12 +136,12 @@ startActivity(nix.createBackgroundLocationSettingsIntent())
 
 ## Background behavior
 
-- Filtered BLE scan by advertised name **`GOPOINT NIX`** (PendingIntent wake uses the same filter). Apple manufacturer `ScanFilter` matched 0 results on Samsung S25; see [https://nixdistraction.com/developers/android](https://nixdistraction.com/developers/android).
+- Filtered BLE scan by advertised name **`GOPOINT NIX`** (PendingIntent wake uses the same filter). Apple manufacturer `ScanFilter` matched 0 results on a tested Android phone; see [https://nixdistraction.com/developers/android](https://nixdistraction.com/developers/android).
 - Any advertising NIX keeps presence (no allowlist / RSSI floor); see [https://nixdistraction.com/developers/android](https://nixdistraction.com/developers/android).
 - Location-type foreground service + persistent notification (host supplies `ForegroundNotificationSpec`).
 - `BootReceiver` restarts monitoring after `BOOT_COMPLETED` / package replace / QuickBoot **only when `ACCESS_BACKGROUND_LOCATION` ("Allow all the time") is granted** on API 29+. Without it the SDK skips the background start (a location foreground service started from the background throws `SecurityException` on API 34+) and monitoring resumes the next time the app opens.
 - Call `resumeMonitoringIfDesired()` from your main Activity's `onResume` so monitoring restarts whenever the worker opens the app (after a reboot without Always, or if Android stopped the service while your process stayed alive).
-- OEM battery / auto-start settings can still block restarts — verify on device (Samsung, OnePlus).
+- OEM battery / auto-start settings can still block restarts — verify on the devices your workers use.
 
 ## Host responsibilities
 

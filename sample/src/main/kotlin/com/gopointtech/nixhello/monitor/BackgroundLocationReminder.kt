@@ -31,7 +31,7 @@ class BackgroundLocationReminder(
         const val BANNER_TITLE: String = "Allow location all the time?"
 
         /**
-         * Verified on S25 (Dec 17, 2026): While using the app keeps monitoring through
+         * Verified on a physical Android phone (Dec 17, 2026): While using the app keeps monitoring through
          * screen-off and deep Doze; only restart after a phone reboot needs Always.
          */
         const val BANNER_BODY: String =

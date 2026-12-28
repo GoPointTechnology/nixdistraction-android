@@ -87,13 +87,6 @@ dependencies {
 Use the version GoPoint Technology gives you. If your build uses Groovy (`settings.gradle`),
 declare the same repository with `maven { url "https://maven.nixdistraction.com/releases"; credentials { ... } }`.
 
-**Inside this SDK repository only**, `:sample` depends on the project module instead of Maven:
-
-```kotlin
-implementation(project(":nixdistraction"))
-```
-
-CI also compiles `:consumer-check` against the *published* release AAR so R8 cannot break Kotlin callers unnoticed.
 
 ## 2. Permissions checklist
 
@@ -158,15 +151,19 @@ android {
 Call `NixDistraction.initialize` from `Application.onCreate` so `BootReceiver` / `ScanResultReceiver` can resume after process death:
 
 ```kotlin
+package com.example.yourapp // your app's package (BuildConfig and R live here)
+
 import android.app.Application
 import com.gopointtech.nixdistraction.NixDistraction
-import com.gopointtech.nixdistraction.api.BtuuidListener
 import com.gopointtech.nixdistraction.api.ConnectionListener
 import com.gopointtech.nixdistraction.api.ExceptionListener
 import com.gopointtech.nixdistraction.api.ForegroundNotificationSpec
 import com.gopointtech.nixdistraction.api.LogLevel
 import com.gopointtech.nixdistraction.api.NixConfig
 import com.gopointtech.nixdistraction.api.PermissionRequestMode
+import com.gopointtech.nixdistraction.api.worksessions.WorkSessionConfiguration
+import com.gopointtech.nixdistraction.api.worksessions.WorkSessionDelegate
+import com.gopointtech.nixdistraction.api.worksessions.WorkSessionSummary
 
 class MyApp : Application() {
     override fun onCreate() {
@@ -182,16 +179,27 @@ class MyApp : Application() {
                     notificationId = 1001,
                     contentTitle = "Workplace monitoring",
                     contentText = "Listening for the NIX beacon at work",
-                    smallIconResId = R.drawable.ic_notification, // your app's icon
+                    smallIconResId = R.drawable.ic_notification, // supply your own monochrome notification icon
                 ),
             ),
         )
         sdk.licenseKey = BuildConfig.NIX_LICENSE_KEY // from gitignored local.properties
+
+        // Recommended: built-in session accounting (pickups, in-app / distraction time).
+        val sessions = sdk.workSessions
+        sessions.applyConfiguration(WorkSessionConfiguration(countForegroundUseAsDistraction = false))
+        sessions.delegate = object : WorkSessionDelegate {
+            override fun workSessionDidEnd(summary: WorkSessionSummary) {
+                // Persist or upload the summary — the SDK never uploads
+            }
+        }
+
+        // Optional raw listeners (logging / advanced hosts). Do not also feed them
+        // into a second tracker while using workSessions (double-counting).
         sdk.exceptionListener = ExceptionListener { type, at ->
-            // Use `at`, not wall-clock arrival, for session boundaries
+            // Optional: use `at` for custom logic
         }
         sdk.connectionListener = ConnectionListener { connected -> }
-        sdk.btuuidListener = BtuuidListener { btuuid -> }
     }
 }
 ```
@@ -232,5 +240,4 @@ Request keys from **sales@gopointtech.com** (format `nixlic_v1.<payload>.<signat
 - [Google Play review template](../NixDistraction-SDK-Google-Play-Review-Template.pdf)
 - [Android event principles](https://nixdistraction.com/developers/android#lifecycle)
 - [Known limitations](https://nixdistraction.com/developers/android)
-- Older reviewer notes under [`docs/reviewer/`](reviewer/)
 - [NixHello sample README](../sample/README.md)
