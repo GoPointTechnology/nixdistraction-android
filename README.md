@@ -25,7 +25,17 @@ Public sample application (`NixHello`), integration documentation, and Google Pl
    ```bash
    ./gradlew :sample:assembleDebug
    ./gradlew :sample:testDebugUnitTest
+   ./gradlew :sample:assembleRelease
    ```
+
+### applicationId and license key alignment
+
+The sample's `applicationId` is `com.gopointtech.nixhello` (see `sample/build.gradle.kts`), and a license key only works for the `applicationId` it was issued for.
+
+- If your evaluation key was issued for `com.gopointtech.nixhello`, build the sample as is.
+- If it was issued for your own app ID (for example `com.acmefield.nixdemo`), change only `applicationId` in `sample/build.gradle.kts`. Keep `namespace = "com.gopointtech.nixhello"`; no package renames are needed.
+- If a build variant adds a suffix (for example `applicationIdSuffix = ".debug"`), the installed `applicationId` becomes `com.gopointtech.nixhello.debug`, and the key must be issued for that exact ID. The sample defines no suffix today.
+- `assembleRelease` produces an unsigned release APK unless you configure signing; use `assembleDebug` for quick evaluation runs.
 
 ## Links
 

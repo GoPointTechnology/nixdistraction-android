@@ -8,7 +8,7 @@ For a full example (permission screen, live event list, shareable log, `workSess
 
 - **JDK 17** (`JAVA_HOME` must point at a JDK 17 toolchain; newer system JDKs alone are not enough)
 - minSdk **26**, compile/targetSdk **36** (as shipped)
-- Android Gradle Plugin **8+** with `buildFeatures { buildConfig = true }` when you use `BuildConfig`
+- Android Gradle Plugin **8.10 or later** recommended for compileSdk 36 (the sample is tested with AGP 8.7.3, Gradle 8.11.1, and Kotlin 2.0.21 with `android.suppressUnsupportedCompileSdk=36`), with `buildFeatures { buildConfig = true }` when you use `BuildConfig`
 - Maven repository credentials (`nixMavenUser` / `nixMavenToken`) and a license key issued for your app's `applicationId`, both provisioned by GoPoint Technology
 - A physical phone and a NIX beacon for connection events (emulator Bluetooth is insufficient). Compile, launch, and offline license checks work without hardware.
 
