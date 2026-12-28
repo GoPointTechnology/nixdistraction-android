@@ -1,0 +1,8 @@
+local.properties
+nixhello.local.properties
+.gradle/
+build/
+sample/build/
+.idea/
+*.iml
+.DS_Store

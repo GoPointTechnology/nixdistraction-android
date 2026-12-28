@@ -1,0 +1,16 @@
+# Copy to local.properties (gitignored). Never commit real credentials or keys.
+#
+# Android SDK (required for local builds):
+# sdk.dir=/path/to/Android/sdk
+#
+# Maven credentials for https://maven.nixdistraction.com/releases
+# (customers integrating via the published AAR). CI may instead set
+# NIX_MAVEN_USER / NIX_MAVEN_TOKEN environment variables.
+# Optionally you can also put nixMavenUser / nixMavenToken in ~/.gradle/gradle.properties.
+nixMavenUser=<username from GoPoint Technology>
+nixMavenToken=<token from GoPoint Technology>
+#
+# Evaluation / production license key for your applicationId.
+# Wired into BuildConfig.NIX_LICENSE_KEY (requires AGP 8+ buildFeatures { buildConfig = true }).
+# Format: nixlic_v1.<payload>.<signature>
+NIX_LICENSE_KEY=nixlic_v1.REPLACE_WITH_YOUR_LICENSE_KEY

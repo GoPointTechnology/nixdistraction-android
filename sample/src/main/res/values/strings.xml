@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NixHello</string>
+    <string name="permission_bluetooth_rationale">Detects the NIX beacon at your workplace.</string>
+    <string name="permission_location_rationale">Needed so Android can scan for the workplace NIX beacon, including when the app is in the background.</string>
+    <string name="permission_notifications_rationale">Shows that workplace monitoring is running.</string>
+    <string name="fgs_channel_name">Workplace monitoring</string>
+    <string name="fgs_title">NixHello</string>
+    <string name="fgs_text">Monitoring for the NIX beacon at your workplace</string>
+</resources>
