@@ -9,7 +9,7 @@ For a full example (permission screen, live event list, shareable log, `workSess
 - **JDK 17** (`JAVA_HOME` must point at a JDK 17 toolchain; newer system JDKs alone are not enough)
 - minSdk **26**, compile/targetSdk **36** (as shipped)
 - Android Gradle Plugin **8.10 or later** recommended for compileSdk 36 (the sample is tested with AGP 8.7.3, Gradle 8.11.1, and Kotlin 2.0.21 with `android.suppressUnsupportedCompileSdk=36`), with `buildFeatures { buildConfig = true }` when you use `BuildConfig`
-- Maven repository credentials (`nixMavenUser` / `nixMavenToken`) and a license key issued for your app's `applicationId`, both provisioned by GoPoint Technology
+- Maven repository credentials (`nixMavenUser` / `nixMavenToken`) and a license key issued for your app's `applicationId`, both provisioned by GoPoint Technology. Supported Maven download clients: Gradle, Maven, and `curl` (default `Python-urllib` User-Agent requests are blocked with Cloudflare 403 error 1010; pass a standard User-Agent if scripting with Python).
 - A physical phone and a NIX beacon for connection events (emulator Bluetooth is insufficient). Compile, launch, and offline license checks work without hardware.
 
 ## 1. Add the library from the private Maven repository
@@ -113,12 +113,12 @@ The library manifest merges these permissions into the host app. Confirm them in
 4. Checks status with `nix.permissionStatus(PermissionType.LOCATION)` etc. and, if the user permanently declined, links to Settings (for example `nix.createBackgroundLocationSettingsIntent()`, which opens your app's details page).
 5. Calls `resumeMonitoringIfDesired()` from your main Activity's `onResume` so monitoring restarts when the worker opens the app.
 
-### Foreground-only location vs. "Allow all the time"
+### "While using the app" vs. "Allow all the time"
 
 - **"While using the app" (`AUTHORIZED_WHEN_IN_USE`) is enough** to start monitoring and keep scanning while the app is in the background, the screen is off, and in deep Doze, and to recover after the app crashes in the background. It also avoids Google Play's background location declaration **if** you remove the permission from the merged manifest (see below).
 - **"Allow all the time" (`ACCESS_BACKGROUND_LOCATION`, `AUTHORIZED_ALWAYS`)** is only needed if your app must restart monitoring automatically after a **phone reboot** before the user opens the app again. Without it, on Android 10+ (API 29+) the SDK skips the boot auto-start and resumes as soon as your app calls `resumeMonitoringIfDesired()` from the foreground.
 
-The library manifest **does declare** `ACCESS_BACKGROUND_LOCATION`, so it appears in your merged manifest unless you remove it. If your app stays foreground-only, add the `tools` namespace and remove it in your app manifest so Play Console does not see it:
+The library manifest **does declare** `ACCESS_BACKGROUND_LOCATION`, so it appears in your merged manifest unless you remove it. If your app only needs "While using the app" location (no automatic restart after a reboot), add the `tools` namespace and remove it in your app manifest so Play Console does not see it:
 
 ```xml
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -134,16 +134,33 @@ Check the merged manifest (`./gradlew :sample:processReleaseMainManifest` in thi
 
 ## 3. Initialize early
 
-Enable BuildConfig on AGP 8+ and wire the license key from `local.properties`:
+Configure Java 17 + Kotlin JVM target 17, enable `BuildConfig` on AGP 8+, and wire the license key from gitignored `local.properties` (or CI env `NIX_LICENSE_KEY`) in your app module's `build.gradle.kts`:
 
 ```kotlin
+import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+val nixLocalProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+val nixLicenseKey = nixLocalProps.getProperty("NIX_LICENSE_KEY") ?: System.getenv("NIX_LICENSE_KEY") ?: ""
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
 android {
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
     buildFeatures {
         buildConfig = true // required on AGP 8+; off by default
     }
     defaultConfig {
-        // Read NIX_LICENSE_KEY from local.properties (gitignored) at configuration time.
-        buildConfigField("String", "NIX_LICENSE_KEY", "\"${loadLicenseKey()}\"")
+        buildConfigField("String", "NIX_LICENSE_KEY", """ + nixLicenseKey + """)
     }
 }
 ```

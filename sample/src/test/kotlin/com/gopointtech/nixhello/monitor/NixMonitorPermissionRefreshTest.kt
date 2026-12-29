@@ -36,7 +36,6 @@ class NixMonitorPermissionRefreshTest {
 
     @Before
     fun setUp() {
-        clearSdkInstance()
         NixMonitor.resetForTesting()
         app.getSharedPreferences(NixMonitor.PREFS, Context.MODE_PRIVATE).edit().clear().commit()
 
@@ -48,7 +47,6 @@ class NixMonitorPermissionRefreshTest {
     @After
     fun tearDown() {
         NixMonitor.resetForTesting()
-        clearSdkInstance()
     }
 
     @Test
@@ -112,11 +110,5 @@ class NixMonitorPermissionRefreshTest {
 
     private fun deny(vararg permissions: String) {
         Shadows.shadowOf(app).denyPermissions(*permissions)
-    }
-
-    private fun clearSdkInstance() {
-        val field = NixDistraction::class.java.getDeclaredField("instanceRef")
-        field.isAccessible = true
-        field.set(null, null)
     }
 }

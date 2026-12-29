@@ -78,11 +78,12 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.isReturnDefaultValues = true
+        unitTests.all { it.forkEvery = 1 }
     }
 }
 
 dependencies {
-    implementation("com.gopointtech:nixdistraction:0.2.2")
+    implementation("com.gopointtech:nixdistraction:0.2.3")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
