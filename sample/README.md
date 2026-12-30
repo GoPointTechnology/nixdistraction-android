@@ -17,7 +17,7 @@ Device-test host for the NixDistraction Android SDK: permission UX, live events,
 3. Set `NIX_LICENSE_KEY=nixlic_v1....` for the package id you will run.
 4. If your evaluation key is bound to a different id (for example `com.acmefield.nixdemo`), change only `applicationId` in `sample/build.gradle.kts`. Keep `namespace = "com.gopointtech.nixhello"` — no package renames are required.
 
-Set `nixMavenUser` and `nixMavenToken` in `local.properties` (or `NIX_MAVEN_USER` / `NIX_MAVEN_TOKEN` in CI). `:sample` pulls `com.gopointtech:nixdistraction:0.2.2` from `https://maven.nixdistraction.com/releases`.
+Set `nixMavenUser` and `nixMavenToken` in `local.properties` (or `NIX_MAVEN_USER` / `NIX_MAVEN_TOKEN` in CI). `:sample` pulls `com.gopointtech:nixdistraction:0.2.3` from `https://maven.nixdistraction.com/releases`.
 
 Optional: put the same Maven keys in `~/.gradle/gradle.properties`, or set CI env `NIX_MAVEN_USER` / `NIX_MAVEN_TOKEN` / `NIX_LICENSE_KEY`.
 
