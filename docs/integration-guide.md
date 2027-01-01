@@ -7,7 +7,7 @@ For the private Maven repository setup, see [Quick start](quick-start.md#1-add-t
 ## SDK lifecycle
 
 1. **`NixDistraction.initialize(context, config)`** — call once from `Application.onCreate`. Later calls update config on the singleton.
-2. **Set `licenseKey`** — detection stays disabled until `isLicenseValid` (or grace).
+2. **Set `licenseKey`** — detection stays disabled until `isLicenseValid` is true (which covers both `VALID` and `GRACE`).
 3. **Wire listeners** — `exceptionListener`, `connectionListener`, `btuuidListener`, and/or `addEventObserver`.
 4. **Request permissions** from an Activity (manual mode). Your app owns this step; see [Permissions checklist](#permissions-checklist-and-host-app-vs-sdk-boundary).
 5. **`startMonitoring()`** — starts the always-on **location-type** foreground service and presence engine, and persists a **desired** flag. Prefer a foreground Activity context on Android 12+.
@@ -35,10 +35,26 @@ Wire the key at build time from `local.properties` → `BuildConfig.NIX_LICENSE_
 | Status | Detection | When |
 |---|---|---|
 | VALID | On | Signature + applicationId + not expired |
-| GRACE (7 days after expiry) | On, with warning | Within grace window |
+| GRACE (7 days after expiry) | On | Within grace window; logs a warning to `logSink` if configured (default `null`) and does not show UI automatically |
 | EXPIRED | Off | Past grace |
 | INVALID | Off | Bad format, bad signature, wrong applicationId, etc. |
 | MISSING | Off | Key never set, or empty/blank string |
+
+Use `sdk.isLicenseValid` to decide whether detection can run, and inspect `sdk.licenseInfo` (`status`, `tier`, `expiryDate`, `invalidReason`) to decide what to display in your UI:
+
+```kotlin
+val info = sdk.licenseInfo
+when (info.status) {
+    LicenseStatus.VALID -> showLicensed()
+    LicenseStatus.GRACE -> {
+        val graceEnd = info.expiryDate?.plusSeconds(7L * 24L * 60L * 60L)
+        showGraceBanner(graceEnd)
+    }
+    LicenseStatus.EXPIRED, LicenseStatus.INVALID, LicenseStatus.MISSING -> {
+        showLicenseInactive(info.invalidReason)
+    }
+}
+```
 
 Obtain keys from sales@gopointtech.com for your `applicationId`.
 

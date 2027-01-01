@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gopointtech.nixdistraction.api.ExceptionType
+import com.gopointtech.nixdistraction.api.LicenseStatus
 import com.gopointtech.nixhello.monitor.NixMonitor
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -55,6 +56,12 @@ fun StatusCard(
     monitor: NixMonitor,
     modifier: Modifier = Modifier,
 ) {
+    LaunchedEffect(monitor) {
+        while (true) {
+            delay(60_000L)
+            monitor.refreshLicense()
+        }
+    }
     val colors = nixColors()
     val connected = monitor.isConnected
 
@@ -81,7 +88,11 @@ fun StatusCard(
                     color = colors.secondaryText,
                 )
             }
-            if (monitor.isLicenseValid) {
+            val isGrace = monitor.licenseInfo?.status == LicenseStatus.GRACE
+            if (isGrace) {
+                GraceBadge()
+                Spacer(modifier = Modifier.width(8.dp))
+            } else if (monitor.isLicenseValid) {
                 LicensedBadge()
                 Spacer(modifier = Modifier.width(8.dp))
             }
@@ -98,7 +109,7 @@ fun StatusCard(
             color = colors.separator,
         )
 
-        if (!monitor.isLicenseValid) {
+        if (!monitor.isLicenseValid || monitor.licenseInfo?.status == LicenseStatus.GRACE) {
             LicenseStatusSection(monitor = monitor)
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -164,6 +175,32 @@ private fun LicensedBadge() {
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             color = colors.green,
+        )
+    }
+}
+
+@Composable
+private fun GraceBadge() {
+    val colors = nixColors()
+    Row(
+        modifier = Modifier
+            .background(colors.orange.copy(alpha = 0.15f), RoundedCornerShape(50))
+            .border(1.dp, colors.orange.copy(alpha = 0.35f), RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Warning,
+            contentDescription = null,
+            tint = colors.orange,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(
+            text = "Grace period",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.orange,
         )
     }
 }

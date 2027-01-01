@@ -227,8 +227,14 @@ Android cannot prompt without an Activity. Prefer `PermissionRequestMode.MANUAL`
 
 ```kotlin
 val sdk = NixDistraction.getInstance()
+// Use isLicenseValid to decide whether detection can run (true for VALID or GRACE),
+// and licenseInfo.status to decide what to show in your UI.
 if (sdk.isLicenseValid && sdk.canDetect()) {
     sdk.startMonitoring()
+}
+val info = sdk.licenseInfo
+if (info.status == LicenseStatus.GRACE) {
+    // Surface a renewal banner; detection continues for 7 days after info.expiryDate.
 }
 ```
 

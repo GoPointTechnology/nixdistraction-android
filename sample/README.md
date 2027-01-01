@@ -35,6 +35,8 @@ There is no `:app` module in this project — use `:sample`.
 
 `sample/build.gradle.kts` reads `NIX_LICENSE_KEY` from `local.properties` into `BuildConfig.NIX_LICENSE_KEY`. Empty/blank keys leave detection disabled (`LicenseStatus.MISSING`).
 
+In the main status card, a valid key shows a green **Licensed** badge. During the 7-day grace period (`LicenseStatus.GRACE`), the header shows an amber **Grace period** badge and the **LICENSE STATUS** section appears with the grace end time and renewal instructions. Expired or invalid keys disable detection and show the status section.
+
 ## Docs
 
 - [Quick start](../docs/quick-start.md)

@@ -13,7 +13,9 @@ import com.gopointtech.nixdistraction.api.BtuuidListener
 import com.gopointtech.nixdistraction.api.ConnectionListener
 import com.gopointtech.nixdistraction.api.ExceptionListener
 import com.gopointtech.nixdistraction.api.ExceptionType
+import com.gopointtech.nixdistraction.api.LicenseInfo
 import com.gopointtech.nixdistraction.api.LicenseStatus
+import com.gopointtech.nixhello.ui.formatLicenseDisplay
 import com.gopointtech.nixdistraction.api.PermissionStatus
 import com.gopointtech.nixdistraction.api.PermissionType
 import com.gopointtech.nixdistraction.api.worksessions.WorkSessionTracker
@@ -38,6 +40,8 @@ class NixMonitor private constructor() {
     var currentException: ExceptionType by mutableStateOf(ExceptionType.NONE)
         private set
     var lastBtuuid: String? by mutableStateOf(null)
+        private set
+    var licenseInfo: LicenseInfo? by mutableStateOf(null)
         private set
     var licenseStatusLabel: String by mutableStateOf("Unknown")
         private set
@@ -137,18 +141,22 @@ class NixMonitor private constructor() {
         uiListeners.remove(listener)
     }
 
+    private var lastLoggedLicenseSummary: String? = null
+
     fun refreshLicense() {
         val distraction = sdk ?: return
         isLicenseValid = distraction.isLicenseValid
         val info = distraction.licenseInfo
-        licenseStatusLabel = when (info.status) {
-            LicenseStatus.VALID -> "Valid"
-            LicenseStatus.GRACE -> "Grace period"
-            LicenseStatus.EXPIRED -> "Expired"
-            LicenseStatus.INVALID -> "Invalid"
-            LicenseStatus.MISSING -> "Missing"
+        licenseInfo = info
+        val display = formatLicenseDisplay(info)
+        licenseStatusLabel = display.title
+        licenseDetail = display.detail
+        val summary = "${info.status}|${display.title}|${display.detail}"
+        if (summary != lastLoggedLicenseSummary) {
+            lastLoggedLicenseSummary = summary
+            eventLog?.appendHost("License status: ${display.title} — ${display.detail}")
+            android.util.Log.i("NixHello", "License status: ${display.title} — ${display.detail}")
         }
-        licenseDetail = info.invalidReason.orEmpty()
     }
 
     /**
@@ -384,6 +392,8 @@ class NixMonitor private constructor() {
                 isConnected = false
                 currentException = ExceptionType.NONE
                 lastBtuuid = null
+                licenseInfo = null
+                lastLoggedLicenseSummary = null
                 licenseStatusLabel = "Unknown"
                 licenseDetail = ""
                 isLicenseValid = false
