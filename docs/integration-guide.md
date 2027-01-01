@@ -40,6 +40,8 @@ Wire the key at build time from `local.properties` → `BuildConfig.NIX_LICENSE_
 | INVALID | Off | Bad format, bad signature, wrong applicationId, etc. |
 | MISSING | Off | Key never set, or empty/blank string |
 
+If the license stops being usable (grace ends, or the key is cleared or replaced with an unusable one) **while monitoring is already running**, the SDK stops delivering exception events to `exceptionListener` / `addEventObserver` and to `workSessions`, and stops the monitoring service the same way it refuses a start for licensing. This happens on the next event or sighting, or within about 60–120 s of awake time via a periodic recheck (the recheck timer pauses while the device is in deep sleep; events and sightings are still checked when the device wakes) (license results are cached for 60 s). The persisted "desired" flag is kept, so monitoring resumes once a usable key is set and `resumeMonitoringIfDesired()` runs. Connection-state callbacks (`connectionListener`) are not license-gated, matching iOS; the `workSessions` connection feed is.
+
 Use `sdk.isLicenseValid` to decide whether detection can run, and inspect `sdk.licenseInfo` (`status`, `tier`, `expiryDate`, `invalidReason`) to decide what to display in your UI:
 
 ```kotlin

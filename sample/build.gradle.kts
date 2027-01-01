@@ -83,7 +83,7 @@ android {
 }
 
 dependencies {
-    implementation("com.gopointtech:nixdistraction:0.2.3")
+    implementation("com.gopointtech:nixdistraction:0.2.4")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
